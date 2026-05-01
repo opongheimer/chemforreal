@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard · GC2 TPS Dubai</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#04081a;--surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --gold:#f0b429;--gold-dim:rgba(240,180,41,0.1);--gold-border:rgba(240,180,41,0.25);
+  --blue:#4f8eff;--blue-dim:rgba(79,142,255,0.12);
+  --green:#34d399;--red:#f87171;--orange:#fb923c;
+  --text:#e8eeff;--muted:#6b7db3;--muted2:#4a5a8a;
+  --font:'Inter',sans-serif;
+}
+*{font-family:var(--font);}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);overflow-x:hidden;}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.bg-grad{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 5% 10%,rgba(79,142,255,0.1) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 95% 90%,rgba(240,180,41,0.08) 0%,transparent 60%);}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:56px 56px;}
+
+.page{display:none;position:relative;z-index:1;min-height:100vh;flex-direction:column;}
+.page.active{display:flex;}
+
+/* NAV */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 2rem;background:rgba(4,8,26,0.88);border-bottom:1px solid var(--border);backdrop-filter:blur(16px);flex-wrap:wrap;gap:0.75rem;}
+.topbar-logo{font-size:0.9rem;font-weight:700;}
+.topbar-logo span{color:var(--blue);}
+.topbar-right{display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;}
+.topbar-back{color:var(--muted);text-decoration:none;font-size:0.78rem;font-weight:500;border:1px solid var(--border);padding:0.3rem 0.8rem;border-radius:8px;transition:all 0.2s;}
+.topbar-back:hover{color:var(--gold);border-color:var(--gold-border);}
+
+/* BUTTONS */
+.btn{padding:0.55rem 1.1rem;border-radius:9px;font-size:0.78rem;font-weight:600;cursor:pointer;border:none;transition:all 0.18s;}
+.btn-gold{background:var(--gold);color:#04081a;}
+.btn-gold:hover{background:#ffc947;}
+.btn-outline{background:var(--surface2);border:1px solid var(--border2);color:var(--text);}
+.btn-outline:hover{background:rgba(255,255,255,0.1);}
+.btn-blue{background:var(--blue-dim);border:1px solid rgba(79,142,255,0.3);color:var(--blue);}
+.btn-blue:hover{background:rgba(79,142,255,0.2);}
+
+/* LOGIN PAGE */
+#page-login{align-items:center;justify-content:center;padding:2rem;}
+.login-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:2.75rem 2.25rem;text-align:center;animation:fadeUp 0.5s ease both;}
+.login-icon{font-size:3rem;display:block;margin-bottom:1rem;}
+.login-card h1{font-size:1.6rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.35rem;color:var(--blue);}
+.login-card p{font-size:0.82rem;color:var(--muted);margin-bottom:2rem;}
+.login-field{margin-bottom:1rem;text-align:left;}
+.login-field label{display:block;font-size:0.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.4rem;}
+.login-field input{width:100%;background:rgba(255,255,255,0.05);border:1.5px solid var(--border);border-radius:10px;padding:0.8rem 1rem;color:var(--text);font-size:0.92rem;outline:none;transition:border-color 0.2s;}
+.login-field input::placeholder{color:var(--muted2);}
+.login-field input:focus{border-color:var(--blue);}
+.btn-login{width:100%;background:var(--blue);color:#fff;border:none;border-radius:11px;padding:0.9rem;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s;margin-top:0.25rem;}
+.btn-login:hover{background:#6a9eff;transform:translateY(-1px);box-shadow:0 8px 24px rgba(79,142,255,0.25);}
+
+/* DASHBOARD */
+#page-dash{display:none;flex-direction:column;}
+#page-dash.active{display:flex;}
+
+.status-strip{padding:0.5rem 2rem;font-size:0.75rem;font-weight:500;border-bottom:1px solid var(--border);}
+
+.dash-body{flex:1;padding:1.75rem 2rem;overflow-y:auto;}
+
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.75rem;}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.25rem 1.5rem;}
+.kpi-n{font-size:1.9rem;font-weight:800;color:var(--gold);letter-spacing:-0.02em;display:block;line-height:1;}
+.kpi-l{font-size:0.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.12em;margin-top:0.2rem;display:block;}
+
+.table-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;}
+.table-head-title{font-size:1rem;font-weight:700;letter-spacing:-0.01em;}
+.table-controls{display:flex;gap:0.6rem;align-items:center;flex-wrap:wrap;}
+.sec-filter{background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:0.5rem 0.9rem;color:var(--text);font-size:0.78rem;cursor:pointer;outline:none;}
+.sec-filter option{background:#0a1230;}
+
+.table-wrap{border:1px solid var(--border);border-radius:16px;overflow:hidden;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:0.8rem;}
+thead{background:rgba(255,255,255,0.03);}
+th{padding:0.8rem 1rem;text-align:left;font-size:0.62rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:0.85rem 1rem;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover td{background:rgba(255,255,255,0.02);}
+.empty{text-align:center;color:var(--muted);padding:3rem!important;}
+
+.badge{display:inline-block;padding:0.18rem 0.65rem;border-radius:100px;font-size:0.62rem;font-weight:700;letter-spacing:0.06em;}
+.pass{background:rgba(52,211,153,0.12);color:var(--green);border:1px solid rgba(52,211,153,0.25);}
+.fail{background:rgba(248,113,113,0.12);color:var(--red);border:1px solid rgba(248,113,113,0.25);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:768px){
+  .kpi-row{grid-template-columns:1fr 1fr;}
+  .dash-body{padding:1.25rem;}
+  .topbar{padding:0.8rem 1.25rem;}
+}
+</style>
+</head>
+<body>
+<div class="bg"><div class="bg-grad"></div><div class="bg-grid"></div></div>
+
+<!-- LOGIN -->
+<div id="page-login" class="page active">
+  <div style="position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;padding:2rem;">
+    <div class="login-card">
+      <span class="login-icon">👩‍🏫</span>
+      <h1>Teacher Login</h1>
+      <p>Enter your access code to view student results.</p>
+      <div class="login-field">
+        <label>Access Code</label>
+        <input type="password" id="code-inp" placeholder="••••••••••" autocomplete="off"
+          onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn-login" onclick="doLogin()">Access Dashboard →</button>
+      <p style="margin-top:1rem;font-size:0.72rem;color:var(--muted2);">
+        <a href="index.html" style="color:var(--muted);text-decoration:none;">← Back to Home</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dash" class="page">
+  <div class="topbar">
+    <div class="topbar-logo">Results <span>Dashboard</span></div>
+    <div class="topbar-right">
+      <select class="sec-filter" id="sec-filter" onchange="applyFilter()">
+        <option value="all">All Sections</option>
+      </select>
+      <button class="btn btn-gold" onclick="dlCSV()">⬇ Export Excel</button>
+      <button class="btn btn-blue" onclick="loadResults()">🔄 Refresh</button>
+      <button class="btn btn-outline" onclick="syncFallback()" id="btn-sync" style="display:none;">📤 Sync Local</button>
+      <a href="index.html" class="topbar-back">← Exit</a>
+    </div>
+  </div>
+
+  <div class="status-strip" id="status">Connecting...</div>
+
+  <div class="dash-body">
+    <div class="kpi-row">
+      <div class="kpi"><span class="kpi-n" id="kpi-total">—</span><span class="kpi-l">Total Students</span></div>
+      <div class="kpi"><span class="kpi-n" id="kpi-avg">—</span><span class="kpi-l">Average Score</span></div>
+      <div class="kpi"><span class="kpi-n" id="kpi-high">—</span><span class="kpi-l">Highest Score</span></div>
+      <div class="kpi"><span class="kpi-n" id="kpi-pass">—</span><span class="kpi-l">Passing Rate</span></div>
+    </div>
+
+    <div class="table-head">
+      <div class="table-head-title">Student Results</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Name</th><th>Email</th><th>Section</th>
+            <th>Score</th><th>%</th><th>Result</th>
+            <th>Tab Switches</th><th>Time Taken</th><th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody id="t-body">
+          <tr><td colspan="10" class="empty">Loading results...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+var CODE = "TPS2026chem";
+var allData = [];
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active");});
+  document.getElementById(id).classList.add("active");
+}
+
+function doLogin(){
+  var v = document.getElementById("code-inp").value;
+  if(v === CODE){ showPage("page-dash"); loadResults(); }
+  else{ alert("❌ Incorrect access code. Please try again."); }
+}
+
+function setStatus(msg, color){
+  var el = document.getElementById("status");
+  el.textContent = msg;
+  el.style.color = color || "#6b7db3";
+}
+
+function loadResults(){
+  setStatus("⏳ Loading results...", "#f0b429");
+  document.getElementById("kpi-total").textContent = "...";
+
+  var xhr = new XMLHttpRequest();
+  xhr.open("GET", "/api/results", true);
+  xhr.onload = function(){
+    try{
+      var d = JSON.parse(xhr.responseText);
+
+      var rows = [];
+
+      // Handle Google Sheets format: { data: [[row1], [row2], ...] }
+      if(d.data && Array.isArray(d.data)){
+        var raw = d.data;
+        // Skip header row (index 0), parse each row
+        for(var i = 1; i < raw.length; i++){
+          var r = raw[i];
+          if(!r[1]) continue; // skip empty rows
+          rows.push({
+            submittedAt: r[0] || "",
+            name:        r[1] || "",
+            email:       r[2] || "",
+            section:     r[3] || "",
+            score:       parseInt(r[4]) || 0,
+            total:       parseInt(r[5]) || 30,
+            percentage:  parseInt((r[6]||"0").toString().replace("%","")),
+            passed:      (r[7]||"").toString().toUpperCase() === "PASSED",
+            tabSwitches: parseInt(r[8]) || 0,
+            timeTaken:   r[9] || ""
+          });
+        }
+      }
+      // Handle direct results array format: { results: [...] }
+      else if(d.results && Array.isArray(d.results)){
+        rows = d.results;
+      }
+
+      // Check for any unsent local fallback data
+      var fb = JSON.parse(localStorage.getItem("gc2_fallback") || "[]");
+      if(fb.length > 0){
+        document.getElementById("btn-sync").style.display = "";
+      }
+
+      allData = rows;
+      populateFilter(rows);
+      applyFilter();
+      setStatus("✅ " + rows.length + " submission(s) loaded from Google Sheets · " + new Date().toLocaleTimeString(), "#34d399");
+    }catch(e){
+      setStatus("❌ Error parsing results: " + e.message, "#f87171");
+    }
+  };
+  xhr.onerror = function(){
+    // Fallback to localStorage if network fails
+    var fb = JSON.parse(localStorage.getItem("gc2_fallback") || "[]");
+    if(fb.length > 0){
+      allData = fb;
+      populateFilter(fb);
+      applyFilter();
+      setStatus("⚠️ Showing " + fb.length + " locally-saved result(s). Cannot reach server.", "#fb923c");
+    } else {
+      setStatus("❌ Cannot connect to server. No cached results found.", "#f87171");
+    }
+  };
+  xhr.send();
+}
+
+function populateFilter(data){
+  var sections = [];
+  data.forEach(function(r){ if(sections.indexOf(r.section) === -1) sections.push(r.section); });
+  sections.sort();
+  var sel = document.getElementById("sec-filter");
+  var cur = sel.value;
+  sel.innerHTML = '<option value="all">All Sections</option>';
+  sections.forEach(function(s){
+    var o = document.createElement("option");
+    o.value = s; o.textContent = s;
+    if(s === cur) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function applyFilter(){
+  var f = document.getElementById("sec-filter").value;
+  var rows = f === "all" ? allData : allData.filter(function(r){ return r.section === f; });
+  renderTable(rows);
+}
+
+function renderTable(rows){
+  rows = rows.slice().sort(function(a,b){
+    if(a.section < b.section) return -1;
+    if(a.section > b.section) return 1;
+    return a.name.localeCompare(b.name);
+  });
+
+  document.getElementById("kpi-total").textContent = rows.length || "0";
+  if(rows.length){
+    var avg = (rows.reduce(function(s,r){ return s + r.score; }, 0) / rows.length).toFixed(1);
+    var high = Math.max.apply(null, rows.map(function(r){ return r.score; }));
+    var passN = rows.filter(function(r){ return r.passed; }).length;
+    document.getElementById("kpi-avg").textContent = avg + " / 30";
+    document.getElementById("kpi-high").textContent = high + " / 30";
+    document.getElementById("kpi-pass").textContent = Math.round(passN / rows.length * 100) + "%";
+  } else {
+    ["kpi-avg","kpi-high","kpi-pass"].forEach(function(id){ document.getElementById(id).textContent = "—"; });
+  }
+
+  var tb = document.getElementById("t-body");
+  if(!rows.length){ tb.innerHTML = '<tr><td colspan="10" class="empty">No results to display.</td></tr>'; return; }
+
+  tb.innerHTML = rows.map(function(r,i){
+    return '<tr>' +
+      '<td style="color:var(--muted2);">' + (i+1) + '</td>' +
+      '<td><strong>' + esc(r.name) + '</strong></td>' +
+      '<td style="color:var(--muted);font-size:0.72rem;">' + esc(r.email) + '</td>' +
+      '<td>' + esc(r.section) + '</td>' +
+      '<td><strong>' + r.score + ' / ' + r.total + '</strong></td>' +
+      '<td>' + r.percentage + '%</td>' +
+      '<td><span class="badge ' + (r.passed ? 'pass' : 'fail') + '">' + (r.passed ? 'PASSED' : 'FAILED') + '</span></td>' +
+      '<td style="text-align:center;color:' + (r.tabSwitches > 0 ? 'var(--orange)' : 'var(--muted)') + ';">' + (r.tabSwitches || 0) + '</td>' +
+      '<td style="color:var(--muted);">' + esc(r.timeTaken) + '</td>' +
+      '<td style="color:var(--muted2);font-size:0.72rem;">' + esc(r.submittedAt) + '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function syncFallback(){
+  var fb = JSON.parse(localStorage.getItem("gc2_fallback") || "[]");
+  if(!fb.length){ alert("Nothing to sync."); return; }
+  var synced = 0, total = fb.length;
+
+  fb.forEach(function(rec, idx){
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/results", true);
+    xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.onload = function(){
+      synced++;
+      if(synced === total){
+        localStorage.removeItem("gc2_fallback");
+        document.getElementById("btn-sync").style.display = "none";
+        alert("✅ Synced " + synced + " record(s)!");
+        loadResults();
+      }
+    };
+    xhr.onerror = function(){
+      synced++;
+      if(synced === total){ alert("⚠️ Some records failed to sync. Try again."); loadResults(); }
+    };
+    xhr.send(JSON.stringify(rec));
+  });
+}
+
+function dlCSV(){
+  var f = document.getElementById("sec-filter").value;
+  var rows = f === "all" ? allData : allData.filter(function(r){ return r.section === f; });
+  if(!rows.length){ alert("No results to export."); return; }
+
+  rows = rows.slice().sort(function(a,b){
+    if(a.section < b.section) return -1;
+    if(a.section > b.section) return 1;
+    return a.name.localeCompare(b.name);
+  });
+
+  var headers = ["#","Full Name","Email","Section","Score","Total","Percentage","Result","Tab Switches","Time Taken","Submitted At"];
+  var csvRows = rows.map(function(r, i){
+    return [
+      i+1, '"'+r.name+'"', '"'+r.email+'"', '"'+r.section+'"',
+      r.score, r.total, r.percentage+"%",
+      r.passed ? "PASSED" : "FAILED",
+      r.tabSwitches || 0, '"'+(r.timeTaken||"")+'"', '"'+(r.submittedAt||"")+'"'
+    ].join(",");
+  });
+
+  var csv = [headers.join(",")].concat(csvRows).join("\n");
+  var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "GC2_Results_" + (f === "all" ? "All" : f.replace(/ /g,"_")) + "_" + new Date().toISOString().slice(0,10) + ".csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>

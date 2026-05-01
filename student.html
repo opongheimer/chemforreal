@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Assessment · GC2 TPS Dubai</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#04081a;--surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --gold:#f0b429;--gold-dim:rgba(240,180,41,0.12);--gold-border:rgba(240,180,41,0.3);
+  --blue:#4f8eff;--green:#34d399;--red:#f87171;--teal:#2dd4bf;--orange:#fb923c;
+  --text:#e8eeff;--muted:#6b7db3;--muted2:#4a5a8a;
+  --font:'Inter',sans-serif;--radius:14px;
+}
+*{font-family:var(--font);}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);overflow-x:hidden;}
+
+/* BG */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.bg-grad{position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 80% 10%,rgba(240,180,41,0.08) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 10% 90%,rgba(79,142,255,0.08) 0%,transparent 60%);}
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:56px 56px;}
+
+/* PAGES */
+.page{display:none;position:relative;z-index:1;min-height:100vh;flex-direction:column;}
+.page.active{display:flex;}
+
+/* ANTI-CHEAT OVERLAY */
+.ac-overlay{position:fixed;inset:0;z-index:9999;background:rgba(4,8,26,0.96);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(24px);}
+.ac-overlay.hidden{display:none;}
+.ac-box{text-align:center;padding:3rem 2.5rem;background:rgba(248,113,113,0.06);border:1.5px solid rgba(248,113,113,0.3);border-radius:24px;max-width:360px;}
+.ac-icon{font-size:3rem;margin-bottom:1rem;}
+.ac-box h2{font-size:1.4rem;font-weight:800;color:var(--red);margin-bottom:0.5rem;letter-spacing:-0.01em;}
+.ac-box p{color:var(--muted);font-size:0.85rem;line-height:1.6;margin-bottom:1.5rem;}
+.ac-box button{background:var(--gold);color:#04081a;border:none;padding:0.75rem 2rem;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.9rem;}
+
+/* SCREENSHOT BLACKOUT */
+#bko{position:fixed;inset:0;background:#000;z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1rem;}
+
+/* WATERMARK */
+#wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:0.85rem;color:rgba(240,180,41,0.035);white-space:nowrap;pointer-events:none;z-index:9998;font-weight:700;letter-spacing:0.08em;}
+
+/* SAVE INDICATOR */
+#save-indicator{position:fixed;bottom:1.5rem;right:1.5rem;background:rgba(4,8,26,0.9);border:1px solid rgba(52,211,153,0.3);border-radius:100px;padding:0.35rem 0.85rem;font-size:0.7rem;color:var(--green);font-weight:600;z-index:500;display:flex;align-items:center;gap:0.4rem;opacity:0;transition:opacity 0.3s;pointer-events:none;}
+#save-indicator.show{opacity:1;}
+.si-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.2s infinite;}
+
+/* NAV */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0.9rem 2rem;background:rgba(4,8,26,0.85);border-bottom:1px solid var(--border);backdrop-filter:blur(16px);}
+.topbar-logo{font-size:0.9rem;font-weight:700;letter-spacing:-0.01em;}
+.topbar-logo span{color:var(--gold);}
+.topbar-back{color:var(--muted);text-decoration:none;font-size:0.78rem;font-weight:500;border:1px solid var(--border);padding:0.3rem 0.8rem;border-radius:8px;transition:all 0.2s;}
+.topbar-back:hover{color:var(--gold);border-color:var(--gold-border);}
+
+/* RESUME BANNER */
+.resume-banner{position:fixed;top:0;left:0;right:0;z-index:900;background:linear-gradient(135deg,rgba(4,8,26,0.98),rgba(12,20,52,0.98));border-bottom:1.5px solid var(--gold-border);padding:1.1rem 2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;backdrop-filter:blur(16px);box-shadow:0 8px 32px rgba(0,0,0,0.5);}
+.rb-left{display:flex;align-items:center;gap:0.9rem;}
+.rb-icon{font-size:1.8rem;}
+.rb-title{font-size:0.9rem;font-weight:700;color:var(--gold);}
+.rb-meta{font-size:0.75rem;color:var(--muted);}
+.rb-meta strong{color:var(--text);}
+.rb-btns{display:flex;gap:0.6rem;}
+.rb-resume{background:var(--gold);color:#04081a;border:none;border-radius:9px;padding:0.6rem 1.25rem;font-weight:700;font-size:0.82rem;cursor:pointer;transition:all 0.2s;}
+.rb-resume:hover{background:#ffc947;}
+.rb-discard{background:transparent;color:var(--muted);border:1px solid var(--border2);border-radius:9px;padding:0.6rem 1rem;font-weight:500;font-size:0.78rem;cursor:pointer;transition:all 0.2s;}
+.rb-discard:hover{border-color:var(--red);color:var(--red);}
+
+/* REGISTER */
+#page-reg{align-items:center;justify-content:flex-start;padding-top:0;}
+.reg-scroll{flex:1;display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem;}
+.reg-card{width:100%;max-width:500px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:2.75rem 2.25rem;animation:fadeUp 0.5s ease both;}
+.reg-head{text-align:center;margin-bottom:2rem;}
+.reg-emoji{font-size:2.8rem;display:block;margin-bottom:0.75rem;}
+.reg-head h1{font-size:1.75rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.35rem;}
+.reg-head p{font-size:0.82rem;color:var(--muted);}
+
+.field{margin-bottom:1.1rem;}
+.field label{display:block;font-size:0.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.4rem;}
+.field label em{color:var(--gold);font-style:normal;}
+.field input,.field select{width:100%;background:rgba(255,255,255,0.05);border:1.5px solid var(--border);border-radius:11px;padding:0.8rem 1rem;color:var(--text);font-size:0.92rem;outline:none;transition:border-color 0.2s,background 0.2s;-webkit-appearance:none;}
+.field input::placeholder{color:var(--muted2);}
+.field input:focus,.field select:focus{border-color:var(--gold);background:rgba(240,180,41,0.04);}
+.field select option{background:#0c1435;}
+
+.rules{background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:12px;padding:1.1rem 1.3rem;margin:1.1rem 0;}
+.rules-title{font-size:0.7rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.6rem;}
+.rules ul{list-style:none;}
+.rules li{font-size:0.78rem;color:var(--muted);padding:0.15rem 0 0.15rem 1rem;position:relative;line-height:1.5;}
+.rules li::before{content:"·";position:absolute;left:0;color:var(--gold);}
+
+.agree-row{display:flex;align-items:center;gap:0.6rem;font-size:0.8rem;color:var(--muted);cursor:pointer;margin-bottom:1.25rem;}
+.agree-row input{accent-color:var(--gold);width:16px;height:16px;cursor:pointer;flex-shrink:0;}
+
+.btn-begin{width:100%;background:var(--gold);color:#04081a;border:none;border-radius:12px;padding:0.95rem;font-size:1rem;font-weight:800;letter-spacing:0.02em;cursor:pointer;transition:all 0.2s;}
+.btn-begin:hover{background:#ffc947;transform:translateY(-2px);box-shadow:0 8px 24px rgba(240,180,41,0.25);}
+.btn-begin:disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* QUIZ */
+#page-quiz{display:none;grid-template-rows:auto 1fr;grid-template-columns:1fr 220px;}
+#page-quiz.active{display:grid;}
+
+.quiz-bar{grid-column:1/-1;display:flex;align-items:center;gap:1.5rem;padding:0.8rem 1.75rem;background:rgba(4,8,26,0.92);border-bottom:1px solid var(--border);backdrop-filter:blur(16px);position:sticky;top:0;z-index:100;flex-wrap:wrap;}
+.qb-name{flex:1;}
+.qb-label{font-size:0.75rem;font-weight:700;color:var(--gold);letter-spacing:0.03em;}
+.qb-student{font-size:0.72rem;color:var(--muted);}
+.qb-timer{display:flex;flex-direction:column;align-items:center;background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:10px;padding:0.35rem 1.1rem;}
+.qb-timer-lbl{font-size:0.5rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;}
+.qb-timer-val{font-size:1.55rem;font-weight:900;color:var(--gold);letter-spacing:-0.02em;line-height:1.1;}
+.qb-timer-val.warn{color:var(--red);animation:pulse 1s infinite;}
+.qb-prog{min-width:140px;}
+.qb-prog-txt{font-size:0.7rem;color:var(--muted);text-align:right;margin-bottom:0.25rem;}
+.qb-prog-bar{height:4px;background:rgba(255,255,255,0.07);border-radius:100px;overflow:hidden;}
+.qb-prog-fill{height:100%;background:var(--gold);border-radius:100px;transition:width 0.4s ease;}
+
+.quiz-main{padding:2.5rem 2.75rem;overflow-y:auto;display:flex;flex-direction:column;}
+.q-type{display:inline-block;padding:0.22rem 0.8rem;border-radius:100px;font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;margin-bottom:0.65rem;}
+.q-type.mc{background:rgba(79,142,255,0.15);border:1px solid rgba(79,142,255,0.3);color:#7baeff;}
+.q-type.tf{background:rgba(45,212,191,0.12);border:1px solid rgba(45,212,191,0.3);color:var(--teal);}
+.q-label{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;font-weight:600;margin-bottom:0.35rem;}
+.q-text{font-size:1.15rem;font-weight:600;line-height:1.6;color:var(--text);margin-bottom:2rem;max-width:660px;letter-spacing:-0.01em;}
+
+.opts{display:flex;flex-direction:column;gap:0.65rem;max-width:640px;margin-bottom:2.5rem;}
+.opt{display:flex;align-items:center;gap:0.9rem;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:0.9rem 1.1rem;cursor:pointer;text-align:left;transition:all 0.15s;width:100%;}
+.opt:hover{background:var(--gold-dim);border-color:var(--gold-border);color:var(--text);}
+.opt.sel{background:rgba(240,180,41,0.1);border-color:var(--gold);}
+.opt-l{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;flex-shrink:0;color:var(--muted);transition:all 0.15s;}
+.opt.sel .opt-l{background:var(--gold);border-color:var(--gold);color:#04081a;}
+.opt-t{flex:1;font-size:0.9rem;color:var(--muted);line-height:1.4;transition:color 0.15s;}
+.opt:hover .opt-t,.opt.sel .opt-t{color:var(--text);}
+
+.quiz-nav{display:flex;gap:0.65rem;align-items:center;}
+.btn-prev,.btn-next{padding:0.65rem 1.4rem;border-radius:10px;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.15s;border:1px solid var(--border2);background:var(--surface2);color:var(--text);}
+.btn-prev:hover:not(:disabled),.btn-next:hover:not(:disabled){background:rgba(255,255,255,0.1);}
+.btn-prev:disabled{opacity:0.3;cursor:not-allowed;}
+.btn-next{background:rgba(79,142,255,0.2);border-color:rgba(79,142,255,0.35);color:var(--blue);}
+.btn-next:hover:not(:disabled){background:rgba(79,142,255,0.3)!important;}
+.btn-submit{background:var(--green);border:none;color:#04081a;padding:0.65rem 1.6rem;border-radius:10px;font-size:0.85rem;font-weight:700;cursor:pointer;transition:all 0.15s;}
+.btn-submit:hover{background:#2ed89f;}
+.hidden{display:none!important;}
+
+/* SIDEBAR MAP */
+.quiz-sidebar{background:rgba(8,14,36,0.8);border-left:1px solid var(--border);padding:1.25rem 0.9rem;overflow-y:auto;}
+.sb-title{font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.15em;font-weight:600;margin-bottom:0.9rem;}
+.qmap{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;}
+.qm-btn{aspect-ratio:1;background:var(--surface);border:1px solid var(--border);border-radius:6px;font-size:0.62rem;font-weight:600;color:var(--muted2);cursor:pointer;transition:all 0.12s;}
+.qm-btn.done{background:rgba(52,211,153,0.12);border-color:rgba(52,211,153,0.35);color:var(--green);}
+.qm-btn.cur{background:var(--gold-dim);border-color:var(--gold-border);color:var(--gold);}
+
+/* MODAL */
+.modal-wrap{position:fixed;inset:0;background:rgba(4,8,26,0.88);z-index:9998;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(16px);}
+.modal-wrap.hidden{display:none;}
+.modal{background:#0a1230;border:1px solid var(--border2);border-radius:20px;padding:2.25rem 2rem;max-width:380px;width:90%;text-align:center;}
+.modal h3{font-size:1.35rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.65rem;}
+.modal p{color:var(--muted);font-size:0.82rem;line-height:1.6;margin-bottom:0.3rem;}
+.modal-btns{display:flex;gap:0.65rem;justify-content:center;margin-top:1.5rem;}
+.modal-cancel{background:transparent;border:1px solid var(--border2);color:var(--text);padding:0.7rem 1.4rem;border-radius:10px;font-size:0.82rem;font-weight:600;cursor:pointer;}
+.modal-cancel:hover{border-color:var(--text);}
+.modal-ok{background:var(--green);border:none;color:#04081a;padding:0.7rem 1.6rem;border-radius:10px;font-size:0.82rem;font-weight:700;cursor:pointer;}
+.modal-ok:hover{background:#2ed89f;}
+
+/* DONE */
+#page-done{align-items:center;justify-content:center;text-align:center;padding:2rem;}
+.done-wrap{max-width:420px;animation:fadeUp 0.5s ease both;}
+.done-emoji{font-size:5rem;display:block;margin-bottom:1.25rem;}
+.done-wrap h2{font-size:2rem;font-weight:900;letter-spacing:-0.02em;margin-bottom:0.75rem;}
+.done-wrap p{color:var(--muted);font-size:0.9rem;line-height:1.7;margin-bottom:1.5rem;}
+.done-status{background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:12px;padding:0.9rem 1.25rem;font-size:0.85rem;margin-bottom:1.5rem;}
+.done-note{font-size:0.72rem;color:var(--muted2);}
+.done-home{display:inline-block;margin-top:1.5rem;color:var(--muted);font-size:0.78rem;text-decoration:none;border:1px solid var(--border);padding:0.45rem 1.1rem;border-radius:8px;transition:all 0.2s;}
+.done-home:hover{color:var(--gold);border-color:var(--gold-border);}
+
+@media print{body *{visibility:hidden!important;}body::after{content:"This assessment is protected.";visibility:visible!important;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.5rem;color:red;}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@media(max-width:768px){
+  #page-quiz.active{display:flex;flex-direction:column;}
+  .quiz-sidebar{border-left:none;border-top:1px solid var(--border);}
+  .quiz-main{padding:1.5rem;}
+  .q-text{font-size:1rem;}
+}
+</style>
+</head>
+<body>
+<div class="bg"><div class="bg-grad"></div><div class="bg-grid"></div></div>
+
+<!-- ANTI-CHEAT OVERLAY -->
+<div class="ac-overlay hidden" id="ac-overlay">
+  <div class="ac-box">
+    <div class="ac-icon">⚠️</div>
+    <h2>Focus Lost</h2>
+    <p>You switched tabs or left the window. This incident has been recorded. Return to continue your test.</p>
+    <button onclick="document.getElementById('ac-overlay').classList.add('hidden')">Return to Test</button>
+  </div>
+</div>
+
+<!-- SCREENSHOT BLACKOUT -->
+<div id="bko" style="position:fixed;inset:0;background:#000;z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1rem;">
+  <div style="font-size:3rem">🚫</div>
+  <div style="color:#f87171;font-size:1.2rem;font-weight:800;letter-spacing:0.05em;">SCREENSHOT BLOCKED</div>
+  <div style="color:#6b7db3;font-size:0.8rem;">Incident logged.</div>
+</div>
+
+<div id="wm"></div>
+<div id="save-indicator"><div class="si-dot"></div>Saved</div>
+
+<!-- SUBMIT MODAL -->
+<div class="modal-wrap hidden" id="modal">
+  <div class="modal">
+    <h3>Submit Test?</h3>
+    <p id="modal-msg"></p>
+    <p>Once submitted, you cannot make changes.</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="document.getElementById('modal').classList.add('hidden')">Review First</button>
+      <button class="modal-ok" onclick="submitQuiz()">Yes, Submit ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER PAGE -->
+<div id="page-reg" class="page active">
+  <div class="topbar">
+    <div class="topbar-logo">GC<span>2</span> Assessment</div>
+    <a href="index.html" class="topbar-back">← Home</a>
+  </div>
+  <div class="reg-scroll">
+    <div class="reg-card">
+      <div class="reg-head">
+        <span class="reg-emoji">🎓</span>
+        <h1>Student Login</h1>
+        <p>Fill in your details accurately to begin the assessment.</p>
+      </div>
+      <form id="reg-form" onsubmit="beginQuiz(event)">
+        <div class="field">
+          <label>Full Name <em>*</em></label>
+          <input type="text" id="f-name" placeholder="e.g. Juan dela Cruz" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Email Address <em>*</em></label>
+          <input type="email" id="f-email" placeholder="e.g. juan.delacruz@tpsdubai.ae" required autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Grade &amp; Section <em>*</em></label>
+          <select id="f-section" required>
+            <option value="">Select your section</option>
+            <option value="11A">11A</option>
+            <option value="11B">11B</option>
+            <option value="11C">11C</option>
+            <option value="11D">11D</option>
+            <option value="SIT IN">SIT IN</option>
+          </select>
+        </div>
+        <div class="rules">
+          <div class="rules-title">📋 Test Rules</div>
+          <ul>
+            <li>You have <strong>30 minutes</strong> to complete the test.</li>
+            <li>Do not switch tabs or minimize the window.</li>
+            <li>Screenshots and screen recording are blocked.</li>
+            <li>Questions are uniquely randomized per student.</li>
+            <li>Progress is auto-saved in case of disconnection.</li>
+            <li>Once submitted, you cannot retake the test.</li>
+          </ul>
+        </div>
+        <label class="agree-row">
+          <input type="checkbox" id="f-agree" required>
+          I have read and agree to the test rules.
+        </label>
+        <button type="submit" class="btn-begin" id="btn-begin">Begin Assessment →</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div id="page-quiz" class="page">
+  <div class="quiz-bar">
+    <div class="qb-name">
+      <div class="qb-label">GC2 Assessment</div>
+      <div class="qb-student" id="qb-student"></div>
+    </div>
+    <div class="qb-timer">
+      <span class="qb-timer-lbl">Time Left</span>
+      <span class="qb-timer-val" id="timer">30:00</span>
+    </div>
+    <div class="qb-prog">
+      <div class="qb-prog-txt"><span id="q-cur">1</span>/<span id="q-tot">30</span></div>
+      <div class="qb-prog-bar"><div class="qb-prog-fill" id="q-fill"></div></div>
+    </div>
+  </div>
+  <div class="quiz-main">
+    <span class="q-type mc" id="q-type">Multiple Choice</span>
+    <div class="q-label" id="q-label">Question 1</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="opts" id="q-opts"></div>
+    <div class="quiz-nav">
+      <button class="btn-prev" id="btn-prev" onclick="nav(-1)" disabled>← Prev</button>
+      <button class="btn-next" id="btn-next" onclick="nav(1)">Next →</button>
+      <button class="btn-submit hidden" id="btn-submit" onclick="confirmSub()">Submit Test ✓</button>
+    </div>
+  </div>
+  <div class="quiz-sidebar">
+    <div class="sb-title">Question Map</div>
+    <div class="qmap" id="qmap"></div>
+  </div>
+</div>
+
+<!-- DONE PAGE -->
+<div id="page-done" class="page">
+  <div class="topbar"><div class="topbar-logo">GC<span>2</span> Assessment</div></div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:2rem;position:relative;z-index:1;">
+    <div class="done-wrap">
+      <span class="done-emoji">✅</span>
+      <h2>Test Submitted!</h2>
+      <p>Thank you, <strong id="done-name"></strong>.<br>Your answers have been recorded and sent to your teacher.</p>
+      <div class="done-status" id="done-status">Sending results...</div>
+      <p class="done-note">Your score will be announced by your teacher.</p>
+      <a href="index.html" class="done-home">← Back to Home</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// QUESTION BANK
+// ============================================================
+var QB = {
+  mc:[
+    {id:"mc01",q:"A student observes that ethanol (C2H5OH) has a much higher boiling point than dimethyl ether (CH3OCH3), even though they have similar molar masses. Which explanation BEST accounts for this difference?",o:["Dimethyl ether has stronger London dispersion forces due to its larger molecular size.","Ethanol can form hydrogen bonds between molecules, which require more energy to break.","Dimethyl ether undergoes ion-dipole interactions that lower its boiling point.","Ethanol's higher molar mass exclusively determines its higher boiling point."],a:1},
+    {id:"mc02",q:"Which correctly ranks these substances from WEAKEST to STRONGEST intermolecular forces: CH4, HF, NaCl dissolved in water, HBr?",o:["HF < HBr < CH4 < NaCl(aq)","CH4 < HBr < HF < NaCl(aq)","NaCl(aq) < HF < HBr < CH4","CH4 < HF < HBr < NaCl(aq)"],a:1},
+    {id:"mc03",q:"Iodine (I2) is a nonpolar solid at room temperature. Which intermolecular force PRIMARILY holds I2 molecules together in the solid state?",o:["Hydrogen bonding, because iodine is highly electronegative","Ion-dipole forces due to iodine's large ionic radius","London dispersion forces arising from temporary induced dipoles","Dipole-dipole forces because iodine has a permanent dipole moment"],a:2},
+    {id:"mc04",q:"Liquid A is glycerol (multiple OH groups) and Liquid B is hexane (C6H14). Which is more viscous and why?",o:["Hexane; its longer carbon chain creates stronger London dispersion forces.","Glycerol; multiple hydroxyl groups allow extensive hydrogen bonding.","Both have equal viscosity since they have similar molar masses.","Hexane; nonpolar molecules always resist flow better."],a:1},
+    {id:"mc05",q:"Which statement BEST explains why water has abnormally high surface tension compared to other small molecules?",o:["Water molecules pack tightly and resist breaking at the surface.","Ion-dipole forces between water and dissolved minerals increase surface tension.","Extensive hydrogen bonding creates a strong cohesive network especially at the surface.","London dispersion forces in water are stronger than in most other liquids."],a:2},
+    {id:"mc06",q:"Which pair of molecules CANNOT form hydrogen bonds with each other?",o:["H2O and NH3","CH3OH and H2O","CH4 and HF","HF and H2O"],a:2},
+    {id:"mc07",q:"BrF5 is polar. Comparing it to Cl2 gas, which correctly describes their IMF and a consequence of that difference?",o:["Both have only London dispersion forces; Cl2 has higher boiling point.","BrF5 has dipole-dipole forces in addition to LDF, making it liquid at room temperature while Cl2 is a gas.","Cl2 has stronger hydrogen bonding, making it more viscous than BrF5.","BrF5 and Cl2 have identical IMFs because both are covalent compounds."],a:1},
+    {id:"mc08",q:"A student claims only polar molecules experience van der Waals forces. Evaluate this claim.",o:["Correct; London dispersion forces only arise in polar molecules.","Incorrect; London dispersion forces exist in ALL molecules, polar or nonpolar.","Partially correct; van der Waals forces apply only to gases.","Correct because van der Waals forces arise from permanent dipoles only."],a:1},
+    {id:"mc09",q:"According to KMT, what happens to the average kinetic energy of gas particles when temperature in Kelvin doubles?",o:["It stays the same because mass does not change.","It halves because volume increases.","It doubles because KE is directly proportional to absolute temperature.","It quadruples because KE is proportional to T squared."],a:2},
+    {id:"mc10",q:"A student places ice into hot coffee. Which BEST describes what happens at the molecular level?",o:["Ice molecules gain kinetic energy from the coffee, causing the ice to melt.","Coffee molecules lose all kinetic energy immediately upon contact with ice.","Intermolecular forces in coffee increase, causing coffee temperature to rise.","The ice gains intermolecular forces from the coffee, converting it to gas."],a:0},
+    {id:"mc11",q:"A solid is heated until it becomes a liquid. Which KMM change BEST explains why liquid takes the shape of its container while keeping fixed volume?",o:["Particles become free from all IMF and fill all available space.","Particles gain KE to slide past each other but IMF keep them together.","Particles remain vibrating in fixed positions with negligible kinetic energy.","All IMF disappear and particles move randomly at high speed."],a:1},
+    {id:"mc12",q:"Which statement about an IDEAL GAS as described by KMT is FALSE?",o:["Gas particles are in constant random motion.","Collisions between gas particles are perfectly elastic.","Gas particles have significant attractive forces between them.","The volume of individual gas particles is negligible compared to the container."],a:2},
+    {id:"mc13",q:"In the tug-of-war between IMF and kinetic energy, which scenario correctly describes a SOLID?",o:["KE completely dominates IMF; particles move rapidly and independently.","IMF and KE are perfectly balanced; particles slide freely but remain together.","IMF strongly dominates KE; particles vibrate around fixed positions with low kinetic energy.","KE slightly exceeds IMF; particles bounce off each other in straight-line paths."],a:2},
+    {id:"mc14",q:"Bromine (Br2) is a liquid at room temperature. Using KMM, which explanation is MOST accurate?",o:["Bromine's IMF are completely overcome by KE causing random motion.","Bromine's IMF hold particles together while KE allows sliding - fixed volume, variable shape.","Bromine's KE is so low that particles vibrate in a rigid lattice.","Bromine forms hydrogen bonds stronger than its kinetic energy."],a:1},
+    {id:"mc15",q:"11.7 g of NaCl (MM = 58.5 g/mol) dissolved in enough water to make 500 mL of solution. What is the molarity?",o:["0.10 M","0.20 M","0.40 M","1.00 M"],a:2},
+    {id:"mc16",q:"A solution contains 4.0 mol acetone and 6.0 mol water. What is the mole fraction of water?",o:["0.40","0.60","0.67","1.50"],a:1},
+    {id:"mc17",q:"Which is the CORRECT difference between molarity (M) and molality (m)?",o:["Molarity uses kg of solvent; molality uses liters of solution.","Molarity uses moles per liter of solution; molality uses moles per kg of solvent.","Molarity is temperature-independent while molality changes with temperature.","Molarity and molality are identical when solvent density is 1 g/mL."],a:1},
+    {id:"mc18",q:"How many grams of glucose (MM=180 g/mol) are needed to prepare 250 mL of a 0.50 M solution?",o:["11.25 g","22.50 g","45.00 g","90.00 g"],a:1},
+    {id:"mc19",q:"9.0 g of NaCl (MM=58.5 g/mol) dissolved in 500 g of water. What is the molality?",o:["0.154 m","0.308 m","0.154 M","0.616 m"],a:1},
+    {id:"mc20",q:"A 25% (v/v) alcohol solution was made using 50 mL ethanol. What is the TOTAL volume?",o:["75 mL","150 mL","200 mL","250 mL"],a:2},
+    {id:"mc21",q:"Percent composition by mass of carbon in glucose (C6H12O6, MM=180 g/mol) is approximately:",o:["6.7%","26.7%","40.0%","53.3%"],a:2},
+    {id:"mc22",q:"A 500 mL solution contains 2 mol NaOH. If 250 mL is diluted to 1000 mL, what is the new molarity?",o:["0.50 M","1.00 M","2.00 M","4.00 M"],a:0},
+    {id:"mc23",q:"Gaseous mixture: 2 mol N2, 3 mol O2, 5 mol CO2. What is the mole fraction of CO2?",o:["0.20","0.30","0.50","0.70"],a:2},
+    {id:"mc24",q:"Why is molality preferred over molarity for experiments with significant temperature changes?",o:["Molality uses volumes which do not change with temperature.","Molality is based on mass of solvent which does not change with temperature.","Molarity is always larger than molality and harder to measure.","Molality is simpler to calculate."],a:1}
+  ],
+  tf:[
+    {id:"tf01",q:"Hydrogen bonding can only occur between hydrogen and oxygen atoms.",a:false},
+    {id:"tf02",q:"London dispersion forces exist in ALL molecules, whether polar or nonpolar.",a:true},
+    {id:"tf03",q:"Intermolecular forces are the same as intramolecular forces (chemical bonds).",a:false},
+    {id:"tf04",q:"A substance with stronger intermolecular forces generally has a higher boiling point.",a:true},
+    {id:"tf05",q:"Gaseous substances have negligible intermolecular forces compared to liquids and solids.",a:true},
+    {id:"tf06",q:"Ion-dipole forces occur between two neutral polar molecules.",a:false},
+    {id:"tf07",q:"Water has unusually high boiling and melting points for its molar mass due to strong hydrogen bonding.",a:true},
+    {id:"tf08",q:"According to KMT, collisions between ideal gas particles result in a net loss of kinetic energy.",a:false},
+    {id:"tf09",q:"In the kinetic molecular model, solids have the highest order and strongest IMF among the three states.",a:true},
+    {id:"tf10",q:"When ice melts into water, the intermolecular forces completely disappear.",a:false},
+    {id:"tf11",q:"The kinetic energy of gas particles is directly proportional to their temperature in Kelvin.",a:true},
+    {id:"tf12",q:"A real gas behaves exactly like an ideal gas under all conditions.",a:false},
+    {id:"tf13",q:"The sum of all mole fractions in a mixture must always equal exactly 1.",a:true},
+    {id:"tf14",q:"Molality changes with temperature because it depends on the volume of the solution.",a:false},
+    {id:"tf15",q:"The percent composition by mass of all elements in a compound must add up to 100%.",a:true}
+  ]
+};
+
+// ============================================================
+// STATE
+// ============================================================
+var TOTAL = 1800, PASS = 18, SK = "gc2_prog";
+var st={}, qs=[], ans={}, cur=0, tleft=TOTAL, tabs=0, going=false, done=false, tid=null;
+
+// ============================================================
+// ANTI-CHEAT
+// ============================================================
+document.addEventListener("contextmenu",function(e){e.preventDefault();});
+document.addEventListener("keydown",function(e){
+  if(e.key==="PrintScreen"||(e.altKey&&e.key==="PrintScreen")){e.preventDefault();bko();return;}
+  if(e.shiftKey&&e.metaKey&&e.key.toLowerCase()==="s"){e.preventDefault();bko();return;}
+  if(e.ctrlKey&&"cvuspa".indexOf(e.key.toLowerCase())>=0){e.preventDefault();return;}
+  if(e.key==="F12"){e.preventDefault();return;}
+  if(e.key==="F5"&&going){e.preventDefault();return;}
+});
+document.addEventListener("selectstart",function(e){if(going)e.preventDefault();});
+document.addEventListener("copy",function(e){if(going)e.preventDefault();});
+document.addEventListener("cut",function(e){if(going)e.preventDefault();});
+document.addEventListener("dragstart",function(e){if(going)e.preventDefault();});
+
+if(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia){
+  var _o=navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+  navigator.mediaDevices.getDisplayMedia=function(c){
+    if(going){bko();return Promise.reject(new DOMException("Blocked","NotAllowedError"));}
+    return _o(c);
+  };
+}
+document.addEventListener("visibilitychange",function(){
+  if(!going||done)return;
+  if(document.hidden){tabs++;document.getElementById("ac-overlay").classList.remove("hidden");}
+});
+window.addEventListener("blur",function(){
+  if(!going||done)return;
+  tabs++;document.getElementById("ac-overlay").classList.remove("hidden");
+});
+
+var bkot;
+function bko(){
+  if(!going)return;
+  var el=document.getElementById("bko");
+  el.style.display="flex";clearTimeout(bkot);
+  bkot=setTimeout(function(){el.style.display="none";},2500);
+  tabs++;
+}
+
+// ============================================================
+// PAGE SWITCH
+// ============================================================
+function showPage(id){
+  document.querySelectorAll(".page").forEach(function(p){
+    p.classList.remove("active");
+    if(p.id==="page-quiz")p.style.display="none";
+  });
+  var el=document.getElementById(id);
+  el.classList.add("active");
+  if(id==="page-quiz")el.style.display="";
+}
+
+// ============================================================
+// SAVE / RESUME
+// ============================================================
+function save(){
+  if(!going||done)return;
+  try{
+    localStorage.setItem(SK,JSON.stringify({st:st,qs:qs,ans:ans,cur:cur,tleft:tleft,tabs:tabs,at:Date.now()}));
+    var si=document.getElementById("save-indicator");
+    si.classList.add("show");clearTimeout(si._t);
+    si._t=setTimeout(function(){si.classList.remove("show");},1800);
+  }catch(e){}
+}
+function clearSave(){localStorage.removeItem(SK);}
+function loadSave(){
+  try{
+    var r=localStorage.getItem(SK);if(!r)return null;
+    var d=JSON.parse(r);
+    if(Date.now()-d.at>35*60*1000){clearSave();return null;}
+    return d;
+  }catch(e){return null;}
+}
+window.addEventListener("load",function(){
+  var s=loadSave();
+  if(s&&s.st&&s.qs&&s.qs.length>0)showResume(s);
+});
+function showResume(s){
+  var m=Math.floor(s.tleft/60),sec=s.tleft%60,sc=sec<10?"0"+sec:""+sec;
+  var answered=Object.keys(s.ans).length;
+  var b=document.createElement("div");
+  b.className="resume-banner";
+  b.innerHTML='<div class="rb-left"><div class="rb-icon">🔄</div><div><div class="rb-title">Unfinished Test Found</div><div class="rb-meta"><strong>'+s.st.name+'</strong> · '+answered+'/'+s.qs.length+' answered · <span style="color:'+(s.tleft<=300?"#f87171":"#34d399")+';">'+m+':'+sc+' left</span></div></div></div><div class="rb-btns"><button class="rb-resume" id="rb-yes">RESUME TEST</button><button class="rb-discard" id="rb-no">Start Fresh</button></div>';
+  document.body.appendChild(b);
+  document.getElementById("rb-yes").onclick=function(){b.remove();restoreSession(s);};
+  document.getElementById("rb-no").onclick=function(){
+    if(confirm("Your previous progress will be lost permanently. Continue?"))
+    {clearSave();b.remove();}
+  };
+}
+function restoreSession(s){
+  st=s.st;qs=s.qs;ans=s.ans;cur=s.cur;tleft=s.tleft;tabs=s.tabs||0;
+  document.getElementById("q-tot").textContent=qs.length;
+  document.getElementById("qb-student").textContent=st.name;
+  document.getElementById("wm").textContent=st.name+" · "+st.email+" · GC2";
+  showPage("page-quiz");buildMap();renderQ();going=true;startTimer();
+  showToast("✅ Progress restored! Continue from where you left off.","#34d399");
+}
+function showToast(msg,color){
+  var t=document.createElement("div");
+  t.style.cssText="position:fixed;bottom:5rem;left:50%;transform:translateX(-50%);background:#0a1230;border:1px solid "+color+";border-radius:10px;padding:0.75rem 1.4rem;font-size:0.82rem;font-weight:600;color:"+color+";z-index:9997;white-space:nowrap;";
+  t.textContent=msg;document.body.appendChild(t);
+  setTimeout(function(){t.remove();},4000);
+}
+
+// ============================================================
+// SEEDED RNG
+// ============================================================
+function srng(seed){
+  var s=seed>>>0;
+  return function(){s+=0x6D2B79F5;var t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
+}
+function mkSeed(str){var h=0;for(var i=0;i<str.length;i++)h=Math.imul(31,h)+str.charCodeAt(i)|0;return h^Date.now();}
+function shufl(arr,rng){
+  var a=arr.slice(),r=rng||Math.random.bind(Math);
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+
+// ============================================================
+// BEGIN QUIZ
+// ============================================================
+function beginQuiz(e){
+  e.preventDefault();
+  st={name:document.getElementById("f-name").value.trim(),email:document.getElementById("f-email").value.trim(),section:document.getElementById("f-section").value};
+  if(!st.name||!st.email||!st.section)return;
+
+  var taken=JSON.parse(localStorage.getItem("gc2_taken")||"[]");
+  if(taken.indexOf(st.email.toLowerCase())>=0){
+    alert("This email has already submitted the test on this device.");return;
+  }
+
+  var seed=mkSeed(st.name+st.email+Date.now());
+  var rng=srng(seed);
+
+  var mc=shufl(QB.mc,rng).slice(0,15).map(function(q){
+    var opts=shufl(q.o.map(function(t,i){return{t:t,i:i};}),rng);
+    return{id:q.id,type:"mc",q:q.q,options:opts.map(function(o){return o.t;}),answer:opts.findIndex(function(o){return o.i===q.a;})};
+  });
+  var tf=shufl(QB.tf,rng).slice(0,15).map(function(q){
+    return{id:q.id,type:"tf",q:q.q,options:["True","False"],answer:q.a?0:1};
+  });
+  qs=shufl(mc.concat(tf),rng);
+
+  document.getElementById("q-tot").textContent=qs.length;
+  document.getElementById("qb-student").textContent=st.name;
+  document.getElementById("wm").textContent=st.name+" · "+st.email+" · GC2";
+
+  showPage("page-quiz");buildMap();renderQ();going=true;startTimer();save();
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer(){
+  tid=setInterval(function(){
+    tleft--;
+    var m=Math.floor(tleft/60)+"",s=tleft%60+"";
+    if(m.length<2)m="0"+m;if(s.length<2)s="0"+s;
+    var el=document.getElementById("timer");
+    el.textContent=m+":"+s;
+    if(tleft<=300)el.classList.add("warn");
+    if(tleft<=0){clearInterval(tid);submitQuiz();return;}
+    if(tleft%15===0)save();
+  },1000);
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderQ(){
+  var q=qs[cur],tot=qs.length;
+  var tb=document.getElementById("q-type");
+  tb.textContent=q.type==="mc"?"Multiple Choice":"True or False";
+  tb.className="q-type "+(q.type==="mc"?"mc":"tf");
+  document.getElementById("q-label").textContent="Question "+(cur+1);
+  document.getElementById("q-text").textContent=q.q;
+  document.getElementById("q-cur").textContent=cur+1;
+  document.getElementById("q-fill").style.width=((cur+1)/tot*100)+"%";
+
+  var cont=document.getElementById("q-opts");cont.innerHTML="";
+  q.options.forEach(function(op,i){
+    var btn=document.createElement("button");
+    btn.className="opt"+(ans[cur]===i?" sel":"");
+    btn.innerHTML='<span class="opt-l">'+String.fromCharCode(65+i)+'</span><span class="opt-t">'+op+'</span>';
+    (function(idx){btn.onclick=function(){ans[cur]=idx;renderQ();updateMap();save();};})(i);
+    cont.appendChild(btn);
+  });
+
+  document.getElementById("btn-prev").disabled=cur===0;
+  var last=cur===tot-1;
+  document.getElementById("btn-next").classList.toggle("hidden",last);
+  document.getElementById("btn-submit").classList.toggle("hidden",!last);
+  updateMap();
+}
+function nav(d){
+  var n=cur+d;
+  if(n>=0&&n<qs.length){cur=n;renderQ();save();}
+}
+
+// ============================================================
+// MAP
+// ============================================================
+function buildMap(){
+  var g=document.getElementById("qmap");g.innerHTML="";
+  qs.forEach(function(_,i){
+    var b=document.createElement("button");
+    b.className="qm-btn";b.textContent=i+1;b.id="qm"+i;
+    (function(idx){b.onclick=function(){cur=idx;renderQ();save();};})(i);
+    g.appendChild(b);
+  });
+}
+function updateMap(){
+  qs.forEach(function(_,i){
+    var b=document.getElementById("qm"+i);if(!b)return;
+    b.className="qm-btn";
+    if(ans[i]!==undefined)b.classList.add("done");
+    if(i===cur)b.classList.add("cur");
+  });
+}
+
+// ============================================================
+// SUBMIT
+// ============================================================
+function confirmSub(){
+  var un=qs.length-Object.keys(ans).length;
+  document.getElementById("modal-msg").textContent=un>0?"⚠️ You have "+un+" unanswered question(s).":"✅ All questions answered.";
+  document.getElementById("modal").classList.remove("hidden");
+}
+
+function submitQuiz(){
+  if(done)return;
+  done=true;clearInterval(tid);
+  document.getElementById("modal").classList.add("hidden");
+
+  var score=0;
+  qs.forEach(function(q,i){if(ans[i]===q.answer)score++;});
+
+  var pct=Math.round(score/qs.length*100);
+  var elapsed=TOTAL-tleft;
+  var rec={
+    name:st.name,email:st.email,section:st.section,
+    score:score,total:qs.length,percentage:pct,
+    passed:score>=PASS,tabSwitches:tabs,
+    timeTaken:Math.floor(elapsed/60)+"m "+(elapsed%60)+"s",
+    submittedAt:new Date().toLocaleString("en-PH",{timeZone:"Asia/Dubai"})
+  };
+
+  document.getElementById("done-name").textContent=st.name;
+  showPage("page-done");
+
+  // Mark taken
+  var taken=JSON.parse(localStorage.getItem("gc2_taken")||"[]");
+  taken.push(st.email.toLowerCase());
+  localStorage.setItem("gc2_taken",JSON.stringify(taken));
+  clearSave();
+
+  // POST to Vercel API
+  var xhr=new XMLHttpRequest();
+  xhr.open("POST","/api/results",true);
+  xhr.setRequestHeader("Content-Type","application/json");
+  xhr.onload=function(){
+    document.getElementById("done-status").textContent="✅ Results saved successfully!";
+    document.getElementById("done-status").style.color="#34d399";
+  };
+  xhr.onerror=function(){
+    // Fallback to localStorage
+    var fb=JSON.parse(localStorage.getItem("gc2_fallback")||"[]");
+    fb.push(rec);localStorage.setItem("gc2_fallback",JSON.stringify(fb));
+    document.getElementById("done-status").textContent="⚠️ Saved locally — teacher will sync manually.";
+    document.getElementById("done-status").style.color="#fb923c";
+  };
+  xhr.send(JSON.stringify(rec));
+}
+</script>
+</body>
+</html>
